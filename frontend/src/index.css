@@ -2,7 +2,28 @@
 
 @theme {
   --color-maroon: #5c1004;
+  --color-maroon-dark: #3f0a02;
+  --color-maroon-light: #7a1c0c;
   --color-cream: #f5e6c8;
   --color-gold: #c9a24d;
+  --color-gold-dark: #a9852f;
   --color-ivory: #fffbf2;
+  --color-charcoal: #2b2220;
+
+  --font-heading: "Cormorant Garamond", serif;
+  --font-body: "Poppins", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-ivory);
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
 }
