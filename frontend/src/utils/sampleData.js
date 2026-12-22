@@ -1,3 +1,8 @@
+// ============================================================
+// AMBARANI sample data (temporary, replaced by the database in Phase 6+)
+// ============================================================
+
+// ---------- Images ----------
 // Loads every image directly inside src/assets
 const files = import.meta.glob("../assets/*.{jpg,jpeg,png,webp}", {
   eager: true,
@@ -10,26 +15,33 @@ const img = (name) => {
   return file;
 };
 
-// ✏️ KEEP YOUR OWN FILE NAMES HERE (first photo = main photo)
+// ---------- Videos ----------
+// Put .mp4 files in src/assets/videos/ and use vid("file-name.mp4")
+const videoFiles = import.meta.glob("../assets/videos/*.{mp4,mov,webm}", {
+  eager: true,
+  import: "default",
+});
+export const vid = (name) => videoFiles[`../assets/videos/${name}`];
+
+// ✏️ YOUR PHOTOS (first photo = main photo).
+// Each name must appear ONCE. To give a product more photos, put them in the same list,
+// e.g. templeHaram: ["ambarani_2.jpeg", "ambarani_3.jpeg"],
 const photos = {
-  templeHaram:  ["ambarani_1.jpeg", "ambarani_2.jpeg", "ambarani_3.jpeg"],
-  lakshmiChoker:["ambarani_4.jpeg", "ambarani_5.jpeg", "ambarani_6.jpeg"],
-  rubyPearl:    ["ambarani_7.jpeg"],
-  pearlHaar:    ["ambarani_8.jpeg", "ambarani_9.jpeg", "ambarani_10.jpeg"],
-  floralCz:     ["ambarani_11.jpeg"],
-  layeredBead:  ["ambarani_12.jpeg", "ambarani_14.jpeg"],
-  lakshmiCoin:  ["ambarani_15.jpeg"],
-  templeCombo:  ["ambarani_17.jpeg", "ambarani_18.jpeg"],
-  peacockCoral: ["ambarani_19.jpeg"],
-  kundanSet: ["ambarani_14.jpeg"],
-  floralCz:     ["ambarani_9.jpeg"],
+  templeHaram:   ["ambarani_2.jpeg"],
+  lakshmiChoker: ["ambarani_4.jpeg", "ambarani_5.jpeg", "ambarani_6.jpeg"],
+  rubyPearl:     ["ambarani_7.jpeg"],
+  pearlHaar:     ["ambarani_8.jpeg", "ambarani_9.jpeg", "ambarani_10.jpeg"],
+  floralCz:      ["ambarani_9.jpeg"],
+  layeredBead:   ["ambarani_12.jpeg", "ambarani_14.jpeg"],
+  lakshmiCoin:   ["ambarani_15.jpeg"],
+  templeCombo:   ["ambarani_17.jpeg", "ambarani_18.jpeg"],
+  peacockCoral:  ["ambarani_19.jpeg"],
   kundanSet:     ["ambarani_10.jpeg"],
-  templeHaram:     ["ambarani_3.jpeg"],
-  templeHaram:     ["ambarani_2.jpeg"],
 };
 
 const pick = (names) => names.map(img).filter(Boolean);
 
+// ---------- Categories ----------
 export const categories = [
   { name: "Necklace Sets", slug: "necklace-sets", image: img(photos.lakshmiChoker[0]) },
   { name: "Earrings", slug: "earrings", image: img(photos.peacockCoral[0]) },
@@ -40,13 +52,21 @@ export const categories = [
   { name: "Kundan Sets", slug: "kundan-sets", image: img(photos.kundanSet[0]) },
 ];
 
+// ---------- Products ----------
 // SAMPLE DATA: prices are placeholders. Replaced by the real database in Phase 6+.
-export const products = [
+const baseProducts = [
   {
     id: "p1", slug: "antique-temple-haram-set", name: "Antique Temple Haram Set",
     category: "traditional-jewellery", price: 1499, mrp: 2199, stock: 10,
     material: "Antique gold-tone with kemp stones",
     images: pick(photos.templeHaram),
+    // Sample video for testing the gallery. Later use: url: vid("my-video.mp4")
+    videos: [
+      {
+        title: "Showcase video",
+        url: vid("my-video.mp4"),
+      },
+    ],
     isFeatured: true, isNew: false, isBestSeller: true,
   },
   {
@@ -117,7 +137,7 @@ export const products = [
     category: "daily-wear-jewellery", price: 499, mrp: 799, stock: 25,
     material: "Gold-tone with CZ and coloured stones",
     images: pick(photos.floralCz),
-    isFeatured: false, isNew: true, isBestSeller: false,    
+    isFeatured: false, isNew: true, isBestSeller: false,
   },
   {
     id: "p12", slug: "kundan-necklace-set", name: "Kundan Necklace Set",
@@ -139,9 +159,20 @@ export const products = [
     material: "Antique gold-tone with kemp stones",
     images: pick(photos.lakshmiChoker),
     isFeatured: true, isNew: false, isBestSeller: true,
-  }
+  },
 ];
 
+// Fills in extra fields every product needs (any of them can be overridden per product)
+export const products = baseProducts.map((p, index) => ({
+  description: `${p.name} from the AMBARANI collection. Crafted in ${p.material.toLowerCase()}, designed to be worn with traditional and festive outfits.`,
+  specifications: [],
+  videos: [],
+  soldCount: p.isBestSeller ? 100 - index * 5 : 20 - index,
+  createdAt: new Date(2026, 10, 1 + index + (p.isNew ? 30 : 0)).toISOString(),
+  ...p,
+}));
+
+// ---------- Testimonials ----------
 // SAMPLE: replace with real customer feedback before launch
 export const testimonials = [
   { name: "Customer name", city: "City", text: "Replace this with a real review from your customers." },
@@ -149,7 +180,8 @@ export const testimonials = [
   { name: "Customer name", city: "City", text: "Replace this with a real review from your customers." },
 ];
 
-// Photos shown in the homepage slider (must stay AFTER `products` above)
+// ---------- Homepage slider ----------
+// Photos shown in the slider (must stay AFTER `products` above)
 const slideProductSlugs = [
   "temple-haram-choker-combo",
   "lakshmi-temple-choker-set",
@@ -167,5 +199,11 @@ export const heroSlides = [
   ...slideProductSlugs
     .map((slug) => products.find((p) => p.slug === slug))
     .filter((p) => p && p.images[0])
-    .map((p) => ({ image: p.images[0], alt: p.name, to: "/shop" })),
+    .map((p) => ({ image: p.images[0], alt: p.name, to: `/product/${p.slug}` })),
 ].filter((s) => s.image);
+
+// ---------- Helpers ----------
+export const getCategoryName = (slug) =>
+  categories.find((c) => c.slug === slug)?.name ?? slug;
+
+export const getProductBySlug = (slug) => products.find((p) => p.slug === slug);
