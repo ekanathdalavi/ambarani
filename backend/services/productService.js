@@ -1,62 +1,103 @@
-import { categories, products } from "../data/sampleData.js";
+import Category from "../models/Category.js";
+import Product from "../models/Product.js";
 
-const categoryName = (slug) => categories.find((c) => c.slug === slug)?.name ?? slug;
-
-const sorters = {
-  newest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
-  popular: (a, b) => b.soldCount - a.soldCount,
-  "price-asc": (a, b) => a.price - b.price,
-  "price-desc": (a, b) => b.price - a.price,
+const sortMap = {
+  newest: { createdAt: -1 },
+  popular: { soldCount: -1, createdAt: -1 },
+  "price-asc": { price: 1 },
+  "price-desc": { price: -1 },
 };
 
-// These are async on purpose: in Phase 7 they will query MongoDB
+// Customers never see deleted, hidden or discontinued products
+const publicFilter = { isDeleted: false, status: { $in: ["available", "out_of_stock"] } };
+
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export async function listProducts({
   search,
   category,
   minPrice,
   maxPrice,
   availability,
+  featured,
+  newArrival,
   sort = "newest",
   page = 1,
   limit = 12,
 }) {
-  const term = search?.toLowerCase();
+  const filter = { ...publicFilter };
 
-  const list = products.filter((p) => {
-    if (category && p.category !== category) return false;
-    if (availability === "in-stock" && p.stock <= 0) return false;
-    if (minPrice !== undefined && p.price < minPrice) return false;
-    if (maxPrice !== undefined && p.price > maxPrice) return false;
-    if (term) {
-      const text = `${p.name} ${p.material} ${categoryName(p.category)}`.toLowerCase();
-      if (!text.includes(term)) return false;
+  if (category) {
+    const cat = await Category.findOne({ slug: category, isActive: true }).select("_id");
+    if (!cat) {
+      return { products: [], pagination: { page, limit, total: 0, totalPages: 1 } };
     }
-    return true;
-  });
+    filter.category = cat._id;
+  }
 
-  list.sort(sorters[sort] ?? sorters.newest);
+  if (availability === "in-stock") {
+    filter.status = "available";
+    filter.stock = { $gt: 0 };
+  }
 
-  const total = list.length;
-  const totalPages = Math.max(1, Math.ceil(total / limit));
-  const start = (page - 1) * limit;
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    filter.price = {};
+    if (minPrice !== undefined) filter.price.$gte = minPrice;
+    if (maxPrice !== undefined) filter.price.$lte = maxPrice;
+  }
+
+  if (featured) filter.isFeatured = true;
+  if (newArrival) filter.isNewArrival = true;
+
+  if (search) {
+    const rx = new RegExp(escapeRegex(search), "i"); // escaped so users can't inject patterns
+    filter.$or = [{ name: rx }, { material: rx }, { description: rx }];
+  }
+
+  const [products, total] = await Promise.all([
+    Product.find(filter)
+      .sort(sortMap[sort] ?? sortMap.newest)
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate("category", "name slug"),
+    Product.countDocuments(filter),
+  ]);
 
   return {
-    products: list.slice(start, start + limit),
-    pagination: { page, limit, total, totalPages },
+    products,
+    pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
   };
 }
 
 export async function getProductBySlug(slug) {
-  return products.find((p) => p.slug === slug) ?? null;
+  return Product.findOne({ slug, ...publicFilter })
+    .populate("category", "name slug")
+    .populate("collections", "name slug");
 }
 
 export async function getRelatedProducts(product, count = 4) {
-  const others = products.filter((p) => p.id !== product.id);
-  const sameCategory = others.filter((p) => p.category === product.category);
-  const rest = others.filter((p) => p.category !== product.category);
-  return [...sameCategory, ...rest].slice(0, count);
+  const categoryId = product.category?._id ?? product.category;
+
+  const sameCategory = await Product.find({
+    ...publicFilter,
+    _id: { $ne: product._id },
+    category: categoryId,
+  })
+    .sort({ soldCount: -1 })
+    .limit(count)
+    .populate("category", "name slug");
+
+  if (sameCategory.length >= count) return sameCategory;
+
+  const exclude = [product._id, ...sameCategory.map((p) => p._id)];
+  const others = await Product.find({ ...publicFilter, _id: { $nin: exclude } })
+    .sort({ soldCount: -1 })
+    .limit(count - sameCategory.length)
+    .populate("category", "name slug");
+
+  return [...sameCategory, ...others];
 }
 
 export async function listCategories() {
-  return categories;
+  return Category.find({ isActive: true }).sort({ name: 1 });
 }

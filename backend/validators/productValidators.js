@@ -12,6 +12,8 @@ export const listProductsRules = [
   query("minPrice").optional().isFloat({ min: 0 }).withMessage("minPrice must be 0 or more").toFloat(),
   query("maxPrice").optional().isFloat({ min: 0 }).withMessage("maxPrice must be 0 or more").toFloat(),
   query("availability").optional().isIn(["in-stock"]).withMessage("availability must be in-stock"),
+  query("featured").optional().isBoolean().withMessage("featured must be true or false").toBoolean(),
+  query("newArrival").optional().isBoolean().withMessage("newArrival must be true or false").toBoolean(),
 ];
 
 export const slugRule = [param("slug").isSlug().withMessage("invalid product slug")];

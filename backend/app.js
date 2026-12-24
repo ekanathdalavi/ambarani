@@ -9,6 +9,7 @@ import routes from "./routes/index.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 app.use(helmet()); // secure HTTP headers
 app.use(cors({ origin: env.CLIENT_URLS, credentials: true })); // only our frontend may call us
