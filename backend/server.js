@@ -1,28 +1,12 @@
-import express from "express";
-import cors from "cors";
-import helmet from "helmet";
-import morgan from "morgan";
-import dotenv from "dotenv";
+import { env } from "./config/env.js";
+import app from "./app.js";
 
-dotenv.config();
-
-const app = express();
-
-app.use(helmet());
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL,
-    credentials: true,
-  })
-);
-app.use(express.json({ limit: "10mb" }));
-app.use(morgan("dev"));
-
-app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", brand: "AMBARANI", message: "Server is running" });
+const server = app.listen(env.PORT, () => {
+  console.log(`AMBARANI server running on port ${env.PORT} (${env.NODE_ENV})`);
 });
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`AMBARANI server running on port ${PORT}`);
+// If something unexpected fails, log it and shut down cleanly
+process.on("unhandledRejection", (err) => {
+  console.error("Unhandled rejection:", err);
+  server.close(() => process.exit(1));
 });
