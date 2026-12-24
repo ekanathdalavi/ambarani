@@ -3,13 +3,14 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import { env } from "./config/env.js";
 import routes from "./routes/index.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 
 const app = express();
-app.set("trust proxy", 1);
+// Behind a hosting proxy, trust its forwarded address (needed for rate limits in production)
+if (env.NODE_ENV === "production") app.set("trust proxy", 1);
 
 app.use(helmet()); // secure HTTP headers
 app.use(cors({ origin: env.CLIENT_URLS, credentials: true })); // only our frontend may call us

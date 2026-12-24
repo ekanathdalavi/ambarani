@@ -6,6 +6,7 @@ import Container from "./Container";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { WHATSAPP_DISPLAY, whatsappLink } from "../utils/constants";
+import { useAuth } from "../context/AuthContext";
 
 const links = [
   { to: "/", label: "Home", end: true },
@@ -60,6 +61,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { count: cartCount } = useCart();
   const { count: wishCount } = useWishlist();
+  const { user } = useAuth();
 
   const linkClass = ({ isActive }) =>
     `text-sm tracking-wide transition-colors hover:text-gold ${isActive ? "text-gold" : "text-cream"}`;
@@ -98,8 +100,13 @@ export default function Navbar() {
           <div className="hidden w-64 md:block">
             <SearchBar />
           </div>
-          <Link to="/login" aria-label="Login or register" className="hover:text-gold">
+          <Link
+            to={user ? "/account" : "/login"}
+            aria-label={user ? "My account" : "Login or register"}
+            className="flex items-center gap-2 hover:text-gold"
+        >
             <User size={22} />
+           {user && <span className="hidden text-sm xl:inline">{user.name.split(" ")[0]}</span>}
           </Link>
           <Link to="/wishlist" aria-label="Wishlist" className="relative hover:text-gold">
             <Heart size={22} />

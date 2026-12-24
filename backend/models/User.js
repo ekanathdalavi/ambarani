@@ -19,7 +19,11 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ["customer", "admin"], default: "customer" },
     isActive: { type: Boolean, default: true },
-    resetPasswordToken: { type: String, select: false },
+
+    passwordChangedAt: Date, // sessions created before this moment stop working
+    failedLoginAttempts: { type: Number, default: 0, select: false },
+    lockUntil: { type: Date, select: false },
+    resetPasswordToken: { type: String, select: false }, // stored hashed, never raw
     resetPasswordExpires: { type: Date, select: false },
   },
   {
@@ -27,6 +31,11 @@ const userSchema = new mongoose.Schema(
     toJSON: {
       transform(doc, ret) {
         delete ret.passwordHash;
+        delete ret.passwordChangedAt;
+        delete ret.failedLoginAttempts;
+        delete ret.lockUntil;
+        delete ret.resetPasswordToken;
+        delete ret.resetPasswordExpires;
         delete ret.__v;
         return ret;
       },

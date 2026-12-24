@@ -1,5 +1,7 @@
 import { Router } from "express";
 import mongoose from "mongoose";
+import adminRoutes from "./adminRoutes.js";
+import authRoutes from "./authRoutes.js";
 import categoryRoutes from "./categoryRoutes.js";
 import productRoutes from "./productRoutes.js";
 
@@ -14,6 +16,8 @@ router.get("/health", (req, res) => {
   });
 });
 
+router.use("/auth", authRoutes);
+router.use("/admin", adminRoutes);
 router.use("/products", productRoutes);
 router.use("/categories", categoryRoutes);
 

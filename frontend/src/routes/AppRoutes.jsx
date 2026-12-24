@@ -1,10 +1,20 @@
 import { Route, Routes } from "react-router-dom";
+import AdminLayout from "../layouts/AdminLayout";
 import CustomerLayout from "../layouts/CustomerLayout";
-import Home from "../pages/customer/Home";
-import Shop from "../pages/customer/Shop";
-import NotFound from "../pages/customer/NotFound";
+import AdminDashboard from "../pages/admin/AdminDashboard";
+import AdminLogin from "../pages/admin/AdminLogin";
+import Account from "../pages/customer/Account";
 import ComingSoon from "../pages/customer/ComingSoon";
+import ForgotPassword from "../pages/customer/ForgotPassword";
+import Home from "../pages/customer/Home";
+import Login from "../pages/customer/Login";
+import NotFound from "../pages/customer/NotFound";
 import ProductDetails from "../pages/customer/ProductDetails";
+import Register from "../pages/customer/Register";
+import ResetPassword from "../pages/customer/ResetPassword";
+import Shop from "../pages/customer/Shop";
+import AdminRoute from "./AdminRoute";
+import ProtectedRoute from "./ProtectedRoute";
 
 // Pages we will build in later phases
 const comingSoon = [
@@ -13,7 +23,6 @@ const comingSoon = [
   ["/contact", "Contact Us"],
   ["/cart", "Shopping Cart"],
   ["/wishlist", "Wishlist"],
-  ["/login", "Login & Registration"],
   ["/checkout", "Checkout"],
   ["/faq", "FAQ"],
   ["/shipping-policy", "Shipping Policy"],
@@ -29,10 +38,27 @@ export default function AppRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/product/:slug" element={<ProductDetails />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path="/account" element={<Account />} />
+        </Route>
+
         {comingSoon.map(([path, title]) => (
           <Route key={path} path={path} element={<ComingSoon title={title} />} />
         ))}
         <Route path="*" element={<NotFound />} />
+      </Route>
+
+      {/* Admin area: separate layout, never linked from the customer site */}
+      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/admin" element={<AdminRoute />}>
+        <Route element={<AdminLayout />}>
+          <Route index element={<AdminDashboard />} />
+        </Route>
       </Route>
     </Routes>
   );
