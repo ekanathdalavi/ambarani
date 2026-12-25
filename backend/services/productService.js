@@ -1,4 +1,5 @@
 import Category from "../models/Category.js";
+import Collection from "../models/Collection.js";
 import Product from "../models/Product.js";
 
 const sortMap = {
@@ -16,6 +17,7 @@ const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export async function listProducts({
   search,
   category,
+  collection,
   minPrice,
   maxPrice,
   availability,
@@ -26,13 +28,18 @@ export async function listProducts({
   limit = 12,
 }) {
   const filter = { ...publicFilter };
+  const empty = { products: [], pagination: { page, limit, total: 0, totalPages: 1 } };
 
   if (category) {
     const cat = await Category.findOne({ slug: category, isActive: true }).select("_id");
-    if (!cat) {
-      return { products: [], pagination: { page, limit, total: 0, totalPages: 1 } };
-    }
+    if (!cat) return empty;
     filter.category = cat._id;
+  }
+
+  if (collection) {
+    const col = await Collection.findOne({ slug: collection, isActive: true }).select("_id");
+    if (!col) return empty;
+    filter.collections = col._id;
   }
 
   if (availability === "in-stock") {
@@ -50,7 +57,7 @@ export async function listProducts({
   if (newArrival) filter.isNewArrival = true;
 
   if (search) {
-    const rx = new RegExp(escapeRegex(search), "i"); // escaped so users can't inject patterns
+    const rx = new RegExp(escapeRegex(search), "i");
     filter.$or = [{ name: rx }, { material: rx }, { description: rx }];
   }
 

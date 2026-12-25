@@ -8,6 +8,7 @@ export const listProductsRules = [
     .isIn(["newest", "popular", "price-asc", "price-desc"])
     .withMessage("invalid sort option"),
   query("category").optional().isSlug().withMessage("invalid category"),
+  query("collection").optional().isSlug().withMessage("invalid collection"),
   query("search").optional().isString().trim().isLength({ max: 100 }).withMessage("search is too long"),
   query("minPrice").optional().isFloat({ min: 0 }).withMessage("minPrice must be 0 or more").toFloat(),
   query("maxPrice").optional().isFloat({ min: 0 }).withMessage("maxPrice must be 0 or more").toFloat(),

@@ -9,7 +9,9 @@
     "start": "node server.js",
     "seed": "node scripts/seed.js",
     "seed:reset": "node scripts/seed.js --reset",
-    "create-admin": "node scripts/createAdmin.js"
+    "create-admin": "node scripts/createAdmin.js",
+    "seed:collections": "node scripts/seedCollections.js",
+    "seed:images": "node scripts/uploadSeedImages.js"
   },
   "keywords": [],
   "author": "",

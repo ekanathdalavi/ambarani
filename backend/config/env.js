@@ -4,7 +4,7 @@ import "dotenv/config";
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
   throw new Error(
-    "JWT_SECRET is missing or too short. Add at least 32 random characters to backend/.env (see Phase 8, Step 1)."
+    "JWT_SECRET is missing or too short. Add at least 32 random characters to backend/.env."
   );
 }
 
@@ -25,6 +25,10 @@ export const env = {
   SMTP_USER: process.env.SMTP_USER,
   SMTP_PASS: process.env.SMTP_PASS,
   EMAIL_FROM: process.env.EMAIL_FROM || "AMBARANI <no-reply@ambarani.local>",
+
+  CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+  CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+  CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
 
   // Only used by scripts/createAdmin.js
   ADMIN_NAME: process.env.ADMIN_NAME,
