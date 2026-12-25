@@ -19,10 +19,10 @@ import ResetPassword from "../pages/customer/ResetPassword";
 import Shop from "../pages/customer/Shop";
 import AdminRoute from "./AdminRoute";
 import ProtectedRoute from "./ProtectedRoute";
+import Collections from "../pages/customer/Collections";
 
 // Pages we will build in later phases
 const comingSoon = [
-  ["/collections", "Collections"],
   ["/about", "About Us"],
   ["/contact", "Contact Us"],
   ["/cart", "Shopping Cart"],
@@ -41,6 +41,7 @@ export default function AppRoutes() {
       <Route element={<CustomerLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/shop" element={<Shop />} />
+        <Route path="/collections" element={<Collections />} />
         <Route path="/product/:slug" element={<ProductDetails />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

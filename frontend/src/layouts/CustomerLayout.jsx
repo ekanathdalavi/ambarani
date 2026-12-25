@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import Navbar from "../components/Navbar";
 import WhatsAppButton from "../components/WhatsAppButton";
 
 function ScrollToTop() {
@@ -13,6 +13,7 @@ function ScrollToTop() {
 }
 
 export default function CustomerLayout() {
+  const { pathname } = useLocation();
   return (
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />
@@ -21,7 +22,7 @@ export default function CustomerLayout() {
         <Outlet />
       </main>
       <Footer />
-      <WhatsAppButton />
+      <WhatsAppButton raised={pathname.startsWith("/product/")} />
     </div>
   );
 }

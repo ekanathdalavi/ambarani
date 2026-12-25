@@ -2,10 +2,11 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 const WishlistContext = createContext(null);
 const KEY = "ambarani_wishlist";
+const OBJECT_ID = /^[a-f\d]{24}$/i;
 
 function load() {
   try {
-    return JSON.parse(localStorage.getItem(KEY)) || [];
+    return (JSON.parse(localStorage.getItem(KEY)) || []).filter((id) => OBJECT_ID.test(id));
   } catch {
     return [];
   }
@@ -19,9 +20,7 @@ export function WishlistProvider({ children }) {
   }, [ids]);
 
   const toggleWishlist = (productId) =>
-    setIds((prev) =>
-      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
-    );
+    setIds((prev) => (prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]));
 
   const isWishlisted = (productId) => ids.includes(productId);
 

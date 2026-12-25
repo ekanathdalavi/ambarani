@@ -103,7 +103,7 @@ export function normalizeVideos(items) {
           resource_type: "video",
           format: "jpg",
           secure: true,
-          transformation: [{ start_offset: "1" }],
+          transformation: [{ start_offset: "1", width: 800, crop: "limit", quality: "auto" }],
         }),
       duration: Number.isFinite(duration) && duration >= 0 ? duration : undefined,
       format,
