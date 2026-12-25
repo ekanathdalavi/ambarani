@@ -31,3 +31,12 @@ export function sendPasswordResetEmail({ to, name, resetUrl, minutes }) {
   const html = `<p>Hello ${escapeHtml(name)},</p><p>Use this link to reset your AMBARANI password. It works for ${minutes} minutes:</p><p><a href="${resetUrl}">Reset my password</a></p><p>If you did not ask for this, you can ignore this email.</p>`;
   return sendEmail({ to, subject: "Reset your AMBARANI password", text, html });
 }
+
+export function sendTestEmail(to) {
+  return sendEmail({
+    to,
+    subject: "AMBARANI test email",
+    text: "If you can read this, email sending works.",
+    html: "<p>If you can read this, email sending works.</p>",
+  });
+}
