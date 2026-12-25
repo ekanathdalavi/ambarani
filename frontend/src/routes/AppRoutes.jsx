@@ -1,8 +1,12 @@
 import { Route, Routes } from "react-router-dom";
 import AdminLayout from "../layouts/AdminLayout";
 import CustomerLayout from "../layouts/CustomerLayout";
+import AdminCategories from "../pages/admin/AdminCategories";
+import AdminCollections from "../pages/admin/AdminCollections";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminLogin from "../pages/admin/AdminLogin";
+import AdminProductForm from "../pages/admin/AdminProductForm";
+import AdminProducts from "../pages/admin/AdminProducts";
 import Account from "../pages/customer/Account";
 import ComingSoon from "../pages/customer/ComingSoon";
 import ForgotPassword from "../pages/customer/ForgotPassword";
@@ -58,6 +62,11 @@ export default function AppRoutes() {
       <Route path="/admin" element={<AdminRoute />}>
         <Route element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
+          <Route path="products" element={<AdminProducts />} />
+          <Route path="products/new" element={<AdminProductForm />} />
+          <Route path="products/:id/edit" element={<AdminProductForm />} />
+          <Route path="categories" element={<AdminCategories />} />
+          <Route path="collections" element={<AdminCollections />} />
         </Route>
       </Route>
     </Routes>

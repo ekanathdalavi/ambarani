@@ -7,6 +7,7 @@ const variants = {
   primary: "bg-maroon text-cream hover:bg-maroon-light",
   gold: "bg-gold text-maroon-dark hover:bg-gold-dark hover:text-white",
   outline: "border border-maroon text-maroon hover:bg-maroon hover:text-cream",
+  danger: "bg-red-700 text-white hover:bg-red-800",
 };
 
 export default function Button({

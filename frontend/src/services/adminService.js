@@ -1,0 +1,33 @@
+import api from "./api";
+
+const data = (res) => res.data.data;
+// Empty filters are not sent, because the server rejects an empty "category=" for example
+const clean = (params = {}) =>
+  Object.fromEntries(
+    Object.entries(params).filter(([, v]) => v !== "" && v !== undefined && v !== null && v !== false)
+  );
+
+// ---- Products ----
+export const listProducts = async (params) => data(await api.get("/admin/products", { params: clean(params) }));
+export const getProduct = async (id) => data(await api.get(`/admin/products/${id}`)).product;
+export const createProduct = async (payload) => data(await api.post("/admin/products", payload)).product;
+export const updateProduct = async (id, payload) => data(await api.put(`/admin/products/${id}`, payload)).product;
+export const removeProduct = (id) => api.delete(`/admin/products/${id}`);
+export const restoreProduct = (id) => api.post(`/admin/products/${id}/restore`);
+
+// ---- Categories and collections (same shape, so one builder) ----
+const catalog = (path, listKey, itemKey) => ({
+  list: async () => data(await api.get(`/admin/${path}`))[listKey],
+  create: async (payload) => data(await api.post(`/admin/${path}`, payload))[itemKey],
+  update: async (id, payload) => data(await api.put(`/admin/${path}/${id}`, payload))[itemKey],
+  remove: (id) => api.delete(`/admin/${path}/${id}`),
+});
+
+export const categoriesApi = catalog("categories", "categories", "category");
+export const collectionsApi = {
+  ...catalog("collections", "collections", "collection"),
+  setProducts: (id, productIds) => api.put(`/admin/collections/${id}/products`, { productIds }),
+};
+
+export const listCategories = categoriesApi.list;
+export const listCollections = collectionsApi.list;
