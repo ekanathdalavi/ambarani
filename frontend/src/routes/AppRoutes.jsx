@@ -20,13 +20,13 @@ import Shop from "../pages/customer/Shop";
 import AdminRoute from "./AdminRoute";
 import ProtectedRoute from "./ProtectedRoute";
 import Collections from "../pages/customer/Collections";
+import Cart from "../pages/customer/Cart";
+import Wishlist from "../pages/customer/Wishlist";
 
 // Pages we will build in later phases
 const comingSoon = [
   ["/about", "About Us"],
   ["/contact", "Contact Us"],
-  ["/cart", "Shopping Cart"],
-  ["/wishlist", "Wishlist"],
   ["/checkout", "Checkout"],
   ["/faq", "FAQ"],
   ["/shipping-policy", "Shipping Policy"],
@@ -43,6 +43,10 @@ export default function AppRoutes() {
         <Route path="/shop" element={<Shop />} />
         <Route path="/collections" element={<Collections />} />
         <Route path="/product/:slug" element={<ProductDetails />} />
+
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/wishlist" element={<Wishlist />} />
+
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />

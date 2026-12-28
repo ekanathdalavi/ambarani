@@ -23,6 +23,7 @@ export async function listProducts({
   availability,
   featured,
   newArrival,
+  ids = [],
   sort = "newest",
   page = 1,
   limit = 12,
@@ -46,6 +47,8 @@ export async function listProducts({
     filter.status = "available";
     filter.stock = { $gt: 0 };
   }
+
+  if (ids?.length) filter._id = { $in: ids };
 
   if (minPrice !== undefined || maxPrice !== undefined) {
     filter.price = {};

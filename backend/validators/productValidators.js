@@ -15,6 +15,11 @@ export const listProductsRules = [
   query("availability").optional().isIn(["in-stock"]).withMessage("availability must be in-stock"),
   query("featured").optional().isBoolean().withMessage("featured must be true or false").toBoolean(),
   query("newArrival").optional().isBoolean().withMessage("newArrival must be true or false").toBoolean(),
+  query("ids")
+    .optional()
+    .customSanitizer((v) => String(v).split(",").map((s) => s.trim().toLowerCase()).filter(Boolean))
+    .custom((list) => list.length > 0 && list.length <= 50 && list.every((id) => /^[a-f\d]{24}$/.test(id)))
+    .withMessage("ids must be a list of up to 50 valid ids"),
 ];
 
 export const slugRule = [param("slug").isSlug().withMessage("invalid product slug")];

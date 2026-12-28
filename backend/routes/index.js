@@ -2,9 +2,12 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import adminRoutes from "./adminRoutes.js";
 import authRoutes from "./authRoutes.js";
+import cartRoutes from "./cartRoutes.js";
 import categoryRoutes from "./categoryRoutes.js";
 import collectionRoutes from "./collectionRoutes.js";
+import newsletterRoutes from "./newsletterRoutes.js";
 import productRoutes from "./productRoutes.js";
+import wishlistRoutes from "./wishlistRoutes.js";
 
 const router = Router();
 
@@ -22,5 +25,8 @@ router.use("/admin", adminRoutes);
 router.use("/products", productRoutes);
 router.use("/categories", categoryRoutes);
 router.use("/collections", collectionRoutes);
+router.use("/newsletter", newsletterRoutes);
+router.use("/cart", cartRoutes);
+router.use("/wishlist", wishlistRoutes);
 
 export default router;

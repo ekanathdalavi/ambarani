@@ -6,6 +6,7 @@ import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { discountPercent, formatPrice } from "../utils/format";
 import { cardImage, orderedImages, srcSetFor } from "../utils/media";
+import { useToast } from "../context/ToastContext";
 
 const WIDTHS = [240, 360, 480, 640];
 const SIZES = "(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 48vw";
@@ -14,6 +15,8 @@ export default function ProductCard({ product, priority = false }) {
   const { addToCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const navigate = useNavigate();
+  const toast = useToast();
+
   const [added, setAdded] = useState(false);
   const [peek, setPeek] = useState(false);
 
@@ -25,10 +28,14 @@ export default function ProductCard({ product, priority = false }) {
   const wished = isWishlisted(product._id);
   const link = `/product/${product.slug}`;
 
-  const handleAdd = () => {
-    addToCart(product);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
+  const handleAdd = async () => {
+    try {
+      await addToCart(product);
+      setAdded(true);
+      setTimeout(() => setAdded(false), 1500);
+    } catch (err) {
+      toast.error(err.userMessage || err.message);
+    }
   };
 
   const handleBuyNow = () =>

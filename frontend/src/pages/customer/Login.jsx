@@ -36,7 +36,9 @@ export default function Login() {
       footer={
         <>
           New to AMBARANI?{" "}
-          <Link to="/register" className="font-medium text-maroon underline">Create an account</Link>
+          <Link to="/register" state={location.state} className="font-medium text-maroon underline">
+            Create an account
+          </Link>
         </>
       }
     >

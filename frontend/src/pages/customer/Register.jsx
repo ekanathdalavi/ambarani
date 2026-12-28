@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, useLocation, Navigate } from "react-router-dom";
 import AuthShell from "../../components/AuthShell";
 import Button from "../../components/Button";
 import FormField from "../../components/FormField";
@@ -7,6 +7,10 @@ import { useAuth } from "../../context/AuthContext";
 
 export default function Register() {
   const { user, register } = useAuth();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || "/";
+  // ...
+  if (user) return <Navigate to={from} replace />;
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", confirm: "" });
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -46,7 +50,7 @@ export default function Register() {
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-medium text-maroon underline">Log in</Link>
+          <Link to="/login" state={location.state} className="font-medium text-maroon underline">Log in</Link>
         </>
       }
     >

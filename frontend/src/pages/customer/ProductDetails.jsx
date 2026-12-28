@@ -16,6 +16,7 @@ import { getProduct, getRelatedProducts } from "../../services/shopService";
 import { whatsappLink } from "../../utils/constants";
 import { discountPercent, formatPrice } from "../../utils/format";
 import { orderedImages } from "../../utils/media";
+import { useToast } from "../../context/ToastContext";
 
 function ProductSkeleton() {
   return (
@@ -38,6 +39,7 @@ function ProductView({ product, related }) {
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const toast = useToast();
 
   const off = product.discountPercent ?? discountPercent(product.mrp, product.price);
   const soldOut = product.stock <= 0 || product.status === "out_of_stock";
@@ -52,10 +54,14 @@ function ProductView({ product, related }) {
     ...(product.specifications || []).map((s) => [s.label, s.value]),
   ].filter(([, value]) => value);
 
-  const handleAdd = () => {
-    addToCart(product, quantity);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
+  const handleAdd = async () => {
+    try {
+      await addToCart(product, quantity);
+      setAdded(true);
+      setTimeout(() => setAdded(false), 1500);
+    } catch (err) {
+      toast.error(err.userMessage || err.message);
+    }
   };
 
   const handleBuyNow = () =>

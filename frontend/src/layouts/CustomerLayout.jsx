@@ -22,7 +22,7 @@ export default function CustomerLayout() {
         <Outlet />
       </main>
       <Footer />
-      <WhatsAppButton raised={pathname.startsWith("/product/")} />
+      <WhatsAppButton raised={pathname.startsWith("/product/") || pathname === "/cart"} />
     </div>
   );
 }
