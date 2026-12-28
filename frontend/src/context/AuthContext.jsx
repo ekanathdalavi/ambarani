@@ -22,6 +22,7 @@ export function AuthProvider({ children }) {
 
   const value = {
     user,
+    setUser,
     loading,
     isAdmin: user?.role === "admin",
     login: async (credentials) => setUser(await authService.login(credentials)),

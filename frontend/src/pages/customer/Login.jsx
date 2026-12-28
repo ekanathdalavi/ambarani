@@ -8,13 +8,14 @@ import { useAuth } from "../../context/AuthContext";
 export default function Login() {
   const { user, login } = useAuth();
   const location = useLocation();
-  const from = location.state?.from?.pathname || "/";
+  const from = location.state?.from;
+  const backTo = from ? `${from.pathname}${from.search || ""}` : "/";
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  if (user) return <Navigate to={from} replace />;
-
+  if (user) return <Navigate to={backTo} state={from?.state} replace />;
+  
   const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   const submit = async (e) => {

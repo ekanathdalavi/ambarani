@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as catalog from "../controllers/adminCatalogController.js";
 import * as products from "../controllers/adminProductController.js";
+import * as store from "../controllers/adminStoreController.js";
 import { authorizeRoles, protect } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
 import {
@@ -8,8 +9,10 @@ import {
   categoryBodyRules,
   collectionBodyRules,
   collectionProductsRules,
+  couponBodyRules,
   idRule,
   productBodyRules,
+  settingsRules,
   signUploadRules,
 } from "../validators/adminValidators.js";
 
@@ -45,5 +48,13 @@ router.post("/collections", collectionBodyRules(true), validate, catalog.createC
 router.put("/collections/:id", idRule, collectionBodyRules(false), validate, catalog.updateCollection);
 router.delete("/collections/:id", idRule, validate, catalog.deleteCollection);
 router.put("/collections/:id/products", idRule, collectionProductsRules, validate, catalog.setCollectionProducts);
+
+// Store settings (delivery charge, COD) and coupons
+router.get("/settings", store.getSettings);
+router.put("/settings", settingsRules, validate, store.updateSettings);
+router.get("/coupons", store.listCoupons);
+router.post("/coupons", couponBodyRules(true), validate, store.createCoupon);
+router.put("/coupons/:id", idRule, couponBodyRules(false), validate, store.updateCoupon);
+router.delete("/coupons/:id", idRule, validate, store.deleteCoupon);
 
 export default router;

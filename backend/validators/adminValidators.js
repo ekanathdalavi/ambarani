@@ -52,3 +52,29 @@ export const collectionBodyRules = (required) => [
 export const collectionProductsRules = [
   body("productIds").isArray({ max: 500 }).withMessage("productIds must be a list"),
 ];
+
+export const couponBodyRules = (required) => [
+  maybe(
+    body("code")
+      .trim()
+      .toUpperCase()
+      .matches(/^[A-Z0-9_-]{3,30}$/)
+      .withMessage("Code must be 3 to 30 letters, numbers, - or _"),
+    required
+  ),
+  maybe(body("type").isIn(["percent", "fixed"]).withMessage("Type must be percent or fixed"), required),
+  maybe(body("value").isFloat({ min: 1, max: 1000000 }).withMessage("Value must be at least 1").toFloat(), required),
+  body("minPurchase").optional().isFloat({ min: 0 }).withMessage("Minimum purchase must be 0 or more").toFloat(),
+  body("maxDiscount").optional({ values: "null" }).isFloat({ min: 1 }).withMessage("Maximum discount must be at least 1").toFloat(),
+  body("expiresAt").optional({ values: "null" }).isISO8601().withMessage("Use a date like 2027-03-31").toDate(),
+  body("usageLimit").optional({ values: "null" }).isInt({ min: 1 }).withMessage("Usage limit must be at least 1").toInt(),
+  body("perUserLimit").optional().isInt({ min: 1, max: 100 }).withMessage("Per-customer limit must be 1 to 100").toInt(),
+  body("isActive").optional().isBoolean().toBoolean(),
+];
+
+export const settingsRules = [
+  body("shippingCharge").optional().isFloat({ min: 0, max: 5000 }).withMessage("Delivery charge must be 0 to 5000").toFloat(),
+  body("freeShippingThreshold").optional({ values: "null" }).isFloat({ min: 0 }).withMessage("Free-delivery amount must be 0 or more").toFloat(),
+  body("codEnabled").optional().isBoolean().toBoolean(),
+  body("codFee").optional().isFloat({ min: 0, max: 500 }).withMessage("COD fee must be 0 to 500").toFloat(),
+];

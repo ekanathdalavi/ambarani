@@ -8,6 +8,8 @@ import collectionRoutes from "./collectionRoutes.js";
 import newsletterRoutes from "./newsletterRoutes.js";
 import productRoutes from "./productRoutes.js";
 import wishlistRoutes from "./wishlistRoutes.js";
+import checkoutRoutes from "./checkoutRoutes.js";
+import userRoutes from "./userRoutes.js";
 
 const router = Router();
 
@@ -28,5 +30,7 @@ router.use("/collections", collectionRoutes);
 router.use("/newsletter", newsletterRoutes);
 router.use("/cart", cartRoutes);
 router.use("/wishlist", wishlistRoutes);
+router.use("/users", userRoutes);
+router.use("/checkout", checkoutRoutes);
 
 export default router;

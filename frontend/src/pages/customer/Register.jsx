@@ -8,9 +8,11 @@ import { useAuth } from "../../context/AuthContext";
 export default function Register() {
   const { user, register } = useAuth();
   const location = useLocation();
-  const from = location.state?.from?.pathname || "/";
+  const from = location.state?.from;
+  const backTo = from ? `${from.pathname}${from.search || ""}` : "/";
   // ...
-  if (user) return <Navigate to={from} replace />;
+  if (user) return <Navigate to={backTo} state={from?.state} replace />;
+  
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", confirm: "" });
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});

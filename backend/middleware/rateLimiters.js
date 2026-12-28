@@ -56,3 +56,8 @@ export const newsletterLimiter = make(
   5,
   "Too many newsletter subscription requests. Please try again later."
 );
+
+
+export const couponLimiter = make(FIFTEEN_MIN, 10, "Too many coupon attempts. Please try again in a few minutes.", {
+  skipSuccessfulRequests: true,
+});

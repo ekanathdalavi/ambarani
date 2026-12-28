@@ -22,12 +22,12 @@ import ProtectedRoute from "./ProtectedRoute";
 import Collections from "../pages/customer/Collections";
 import Cart from "../pages/customer/Cart";
 import Wishlist from "../pages/customer/Wishlist";
+import Checkout from "../pages/customer/Checkout";
 
 // Pages we will build in later phases
 const comingSoon = [
   ["/about", "About Us"],
   ["/contact", "Contact Us"],
-  ["/checkout", "Checkout"],
   ["/faq", "FAQ"],
   ["/shipping-policy", "Shipping Policy"],
   ["/return-policy", "Return & Refund Policy"],
@@ -54,6 +54,7 @@ export default function AppRoutes() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/account" element={<Account />} />
+          <Route path="/checkout" element={<Checkout />} />
         </Route>
 
         {comingSoon.map(([path, title]) => (
