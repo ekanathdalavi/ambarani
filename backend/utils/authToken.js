@@ -7,13 +7,24 @@ export const COOKIE_NAME = "ambarani_token";
 const LIFETIME_SECONDS = { customer: 7 * 24 * 60 * 60, admin: 8 * 60 * 60 };
 const lifetime = (role) => LIFETIME_SECONDS[role] ?? LIFETIME_SECONDS.customer;
 
+// const cookieOptions = () => ({
+//   httpOnly: true, // JavaScript in the browser cannot read this cookie
+//   secure: env.NODE_ENV === "production", // HTTPS only when live
+//   sameSite: "lax",
+//   path: "/",
+//   ...(env.COOKIE_DOMAIN && { domain: env.COOKIE_DOMAIN }),
+// });
+
+
+
 const cookieOptions = () => ({
-  httpOnly: true, // JavaScript in the browser cannot read this cookie
-  secure: env.NODE_ENV === "production", // HTTPS only when live
-  sameSite: "lax",
+  httpOnly: true,
+  secure: true,
+  sameSite: "none",
   path: "/",
   ...(env.COOKIE_DOMAIN && { domain: env.COOKIE_DOMAIN }),
 });
+
 
 // The token holds only the user id. The role is always read from the database.
 function signToken(user) {
