@@ -12,3 +12,4 @@ export const getRelatedProducts = async (slug) =>
 export const getCategories = async () => (await api.get("/categories")).data.data.categories;
 export const getCollections = async () => (await api.get("/collections")).data.data.collections;
 export const subscribeNewsletter = async (email) => (await api.post("/newsletter", { email })).data.message;
+export const getEvents = async () => (await api.get("/events")).data.data;

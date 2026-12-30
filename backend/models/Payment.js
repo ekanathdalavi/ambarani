@@ -9,14 +9,23 @@ const paymentSchema = new mongoose.Schema(
     razorpaySignature: String,
     amount: { type: Number, required: true, min: 0 }, // whole rupees
     currency: { type: String, default: "INR" },
-    method: String, // upi, card, netbanking...
+    method: String, // upi, card, netbanking, wallet...
     status: {
       type: String,
       enum: ["created", "authorized", "captured", "failed", "refunded"],
       default: "created",
     },
     failureReason: String,
-    events: [{ type: { type: String }, at: { type: Date, default: Date.now }, _id: false }],
+    refundId: String,
+    events: [
+      {
+        type: { type: String },
+        eventId: String,
+        note: String,
+        at: { type: Date, default: Date.now },
+        _id: false,
+      },
+    ],
   },
   { timestamps: true }
 );

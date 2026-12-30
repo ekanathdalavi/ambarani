@@ -31,3 +31,9 @@ export const collectionsApi = {
 
 export const listCategories = categoriesApi.list;
 export const listCollections = collectionsApi.list;
+
+// ---- Events ----
+export const listEvents = async () => data(await api.get("/admin/events"));
+export const createEvent = async (payload) => data(await api.post("/admin/events", payload)).event;
+export const updateEvent = async (id, payload) => data(await api.put(`/admin/events/${id}`, payload)).event;
+export const removeEvent = (id) => api.delete(`/admin/events/${id}`);

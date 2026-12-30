@@ -14,7 +14,9 @@ import {
   productBodyRules,
   settingsRules,
   signUploadRules,
+  eventBodyRules,
 } from "../validators/adminValidators.js";
+import * as events from "../controllers/adminEventController.js";
 
 const router = Router();
 
@@ -56,5 +58,11 @@ router.get("/coupons", store.listCoupons);
 router.post("/coupons", couponBodyRules(true), validate, store.createCoupon);
 router.put("/coupons/:id", idRule, couponBodyRules(false), validate, store.updateCoupon);
 router.delete("/coupons/:id", idRule, validate, store.deleteCoupon);
+
+// Events (exhibitions and shows)
+router.get("/events", events.listEvents);
+router.post("/events", eventBodyRules(true), validate, events.createEvent);
+router.put("/events/:id", idRule, eventBodyRules(false), validate, events.updateEvent);
+router.delete("/events/:id", idRule, validate, events.deleteEvent);
 
 export default router;

@@ -11,7 +11,7 @@ export const ORDER_STATUSES = [
 ];
 export const PAYMENT_STATUSES = ["pending", "paid", "failed", "refunded"];
 
-// Snapshot of the product at purchase time
+// A copy of the product at purchase time, so later edits never change old orders
 const orderItemSchema = new mongoose.Schema(
   {
     product: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
@@ -29,6 +29,7 @@ const orderSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     orderNumber: { type: String, required: true, unique: true },
+    source: { type: String, enum: ["cart", "buyNow"], default: "cart" },
     items: {
       type: [orderItemSchema],
       validate: [(v) => v.length > 0, "An order must have at least one item"],
@@ -45,11 +46,16 @@ const orderSchema = new mongoose.Schema(
     subtotal: { type: Number, required: true, min: 0 },
     discount: { type: Number, default: 0, min: 0 },
     shippingCharge: { type: Number, default: 0, min: 0 },
+    codFee: { type: Number, default: 0, min: 0 },
     total: { type: Number, required: true, min: 0 },
     couponCode: String,
 
     paymentStatus: { type: String, enum: PAYMENT_STATUSES, default: "pending" },
-    paymentMethod: String,
+    paymentMethod: { type: String, enum: ["online", "cod"], default: "online" },
+    razorpayOrderId: String,
+    razorpayPaymentId: String,
+    paidAt: Date,
+
     orderStatus: { type: String, enum: ORDER_STATUSES, default: "pending" },
     statusHistory: [
       {
@@ -60,11 +66,30 @@ const orderSchema = new mongoose.Schema(
       },
     ],
     cancelledAt: Date,
+    cancellationReason: String,
+
+    // True while this order's stock is taken out of the shop (from checkout until cancellation)
+    stockDeducted: { type: Boolean, default: false },
+    reservationExpiresAt: Date,
+
+    // Raised when something needs a human, for example a refund that could not be sent automatically
+    needsReview: { type: Boolean, default: false },
+    reviewNote: String,
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    toJSON: {
+      transform(doc, ret) {
+        delete ret.__v;
+        return ret;
+      },
+    },
+  }
 );
 
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ orderStatus: 1, createdAt: -1 });
+orderSchema.index({ paymentStatus: 1, orderStatus: 1, reservationExpiresAt: 1 });
+orderSchema.index({ razorpayOrderId: 1 }, { unique: true, sparse: true });
 
 export default mongoose.model("Order", orderSchema);

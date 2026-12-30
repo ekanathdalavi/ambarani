@@ -78,3 +78,27 @@ export const settingsRules = [
   body("codEnabled").optional().isBoolean().toBoolean(),
   body("codFee").optional().isFloat({ min: 0, max: 500 }).withMessage("COD fee must be 0 to 500").toFloat(),
 ];
+
+
+
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export const eventBodyRules = (required) => [
+  maybe(body("title").trim().isLength({ min: 3, max: 120 }).withMessage("Title must be 3 to 120 characters"), required),
+  body("description").optional().isString().trim().isLength({ max: 1000 }).withMessage("Description is too long"),
+  maybe(body("startDate").matches(DATE).withMessage("Choose the start date"), required),
+  body("endDate").optional({ values: "falsy" }).matches(DATE).withMessage("Use a valid end date"),
+  body("timings").optional().isString().trim().isLength({ max: 100 }).withMessage("Timings are too long"),
+  maybe(body("venue").trim().isLength({ min: 2, max: 120 }).withMessage("Enter the venue name"), required),
+  body("address").optional().isString().trim().isLength({ max: 200 }).withMessage("Address is too long"),
+  maybe(body("city").trim().isLength({ min: 2, max: 60 }).withMessage("Enter the city"), required),
+  body("mapUrl")
+    .optional({ values: "falsy" })
+    .trim()
+    .isURL({ protocols: ["https"], require_protocol: true })
+    .withMessage("The map link must be a full https:// link")
+    .isLength({ max: 500 })
+    .withMessage("The map link is too long"),
+  body("isPublished").optional().isBoolean().toBoolean(),
+];

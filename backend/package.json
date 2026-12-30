@@ -11,7 +11,8 @@
     "seed:reset": "node scripts/seed.js --reset",
     "create-admin": "node scripts/createAdmin.js",
     "seed:collections": "node scripts/seedCollections.js",
-    "seed:images": "node scripts/uploadSeedImages.js"
+    "seed:images": "node scripts/uploadSeedImages.js",
+    "seed:menu": "node scripts/seedMenuCategories.js"
   },
   "keywords": [],
   "author": "",

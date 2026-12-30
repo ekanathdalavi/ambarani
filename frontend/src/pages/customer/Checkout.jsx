@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { MapPin, ShieldCheck, Tag, X } from "lucide-react";
 import AddressFormModal from "../../components/AddressFormModal";
 import AddressText from "../../components/AddressText";
@@ -13,8 +13,10 @@ import { useToast } from "../../context/ToastContext";
 import useAddresses from "../../hooks/useAddresses";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 import { fetchSummary } from "../../services/checkoutService";
+import { createOrder, verifyPayment } from "../../services/orderService";
 import { formatPrice } from "../../utils/format";
 import { cardImage } from "../../utils/media";
+import { loadRazorpay } from "../../utils/razorpay";
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
 
@@ -61,6 +63,7 @@ function CheckoutSkeleton() {
 export default function Checkout() {
   useDocumentTitle("Checkout");
   const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const toast = useToast();
   const buyNow = useMemo(() => readBuyNow(location.state), [location.state]);
@@ -73,6 +76,7 @@ export default function Checkout() {
   const [couponInput, setCouponInput] = useState("");
   const [couponMsg, setCouponMsg] = useState(null); // { type, text }
   const [couponBusy, setCouponBusy] = useState(false);
+  const [paying, setPaying] = useState(false);
   const requestRef = useRef(0);
 
   const { addresses, error: addressError, reload: reloadAddresses, save: saveAddress } = useAddresses();
@@ -82,6 +86,11 @@ export default function Checkout() {
 
   const selected =
     addresses?.find((a) => a._id === selectedId) ?? addresses?.find((a) => a.isDefault) ?? addresses?.[0] ?? null;
+
+  // Warm up Razorpay's payment window so it opens instantly
+  useEffect(() => {
+    loadRazorpay().catch(() => {});
+  }, []);
 
   // Every amount comes from the server. This asks it to work the order out again.
   const run = useCallback(
@@ -161,14 +170,75 @@ export default function Checkout() {
     );
   }
 
-  const canPay = summary.canCheckout && Boolean(selected);
-  const payLabel = summary.paymentMethod === "cod" ? "Place Order" : `Pay ${formatPrice(summary.total)}`;
+  const codSelected = summary.paymentMethod === "cod";
+  const canPay = summary.canCheckout && Boolean(selected) && !codSelected;
+  const payLabel = `Pay ${formatPrice(summary.total)}`;
   const firstTime = addresses?.length === 0;
+
+  const startPayment = async () => {
+    if (paying || !canPay || loading) return;
+    setPaying(true);
+    try {
+      const Razorpay = await loadRazorpay(); // load the window BEFORE reserving any stock
+      const { order, checkout } = await createOrder({
+        addressId: selected._id,
+        buyNow: buyNow || undefined,
+        couponCode: coupon || undefined,
+        paymentMethod: "online",
+      });
+
+      const confirmationPage = `/order-confirmation/${order.id}`;
+      let finished = false;
+
+      const rzp = new Razorpay({
+        key: checkout.keyId,
+        amount: checkout.amount,
+        currency: checkout.currency,
+        order_id: checkout.razorpayOrderId,
+        name: "AMBARANI",
+        description: `Order ${order.orderNumber}`,
+        prefill: { name: user?.name, email: user?.email, contact: selected.phone },
+        notes: { order: order.orderNumber },
+        theme: { color: "#5c1004" },
+        modal: {
+          confirm_close: true,
+          ondismiss: () => {
+            if (finished) return;
+            setPaying(false);
+            toast.show("Payment not completed. We are holding your pieces for 20 minutes, so you can try again.");
+          },
+        },
+        handler: async (response) => {
+          finished = true;
+          try {
+            await verifyPayment(order.id, {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+          } catch {
+            // The money may still have gone through. The confirmation page keeps checking, and
+            // Razorpay also tells our server directly, so this is never lost.
+          }
+          navigate(confirmationPage, { replace: true });
+        },
+      });
+      rzp.open();
+    } catch (err) {
+      setPaying(false);
+      toast.error(err.userMessage || err.message);
+      if (err.response?.status === 409) run(coupon, method); // stock changed: show what is left
+    }
+  };
 
   const payButton = (
     <div>
-      {/* Switched on in Phase 12, when the Razorpay connection exists */}
-      <Button disabled className="min-h-12 w-full">{payLabel}</Button>
+      <Button onClick={startPayment} disabled={!canPay || paying || loading} className="min-h-12 w-full">
+        {paying ? "Opening secure payment..." : payLabel}
+      </Button>
+      {codSelected && (
+        <p className="mt-2 text-center text-xs text-red-700">Cash on delivery ordering is coming soon. Please choose online payment.</p>
+      )}
       {!selected && addresses && <p className="mt-2 text-center text-xs text-red-700">Add a delivery address to continue</p>}
       {summary.hasUnavailable && (
         <p className="mt-2 text-center text-xs text-red-700">Some pieces are unavailable. Please review your items.</p>
@@ -182,7 +252,8 @@ export default function Checkout() {
 
       {import.meta.env.DEV && (
         <p className="mb-6 rounded border border-dashed border-gold bg-cream/50 p-3 text-center text-xs text-maroon">
-          Development note: the Pay button is switched on in Phase 12, when Razorpay is connected. Everything else on this page is live.
+          Development: with Razorpay <strong>test keys</strong> no real money moves. In the payment window choose UPI and enter{" "}
+          <strong>success@razorpay</strong> (or <strong>failure@razorpay</strong> to test a failure).
         </p>
       )}
 
@@ -305,7 +376,7 @@ export default function Checkout() {
               ))}
             </div>
             <p className="mt-3 flex items-center gap-2 text-xs text-charcoal/60">
-              <ShieldCheck size={16} className="text-green-700" /> Payments are processed securely. We never see or store your card details.
+              <ShieldCheck size={16} className="text-green-700" /> Payments are processed securely by Razorpay. We never see or store your card details.
             </p>
           </Card>
         </div>
@@ -346,7 +417,7 @@ export default function Checkout() {
             <span>Total</span>
             <span>{formatPrice(summary.total)}</span>
           </div>
-          <p className="mt-1 text-xs text-charcoal/60">Inclusive of all taxes. Delivering to {user?.name?.split(" ")[0] ? `${user.name.split(" ")[0]}'s address` : "your address"}.</p>
+          <p className="mt-1 text-xs text-charcoal/60">Inclusive of all taxes.</p>
           <div className="mt-5 hidden lg:block">{payButton}</div>
         </aside>
       </div>
@@ -400,9 +471,6 @@ export default function Checkout() {
           onClose={() => setForm(null)}
         />
       )}
-
-      {/* canPay is used by the Pay button in Phase 12 */}
-      <span hidden data-can-pay={canPay} />
     </Container>
   );
 }

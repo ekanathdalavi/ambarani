@@ -6,3 +6,7 @@ export const INSTAGRAM_HANDLE = "@ambarani_official";
 export const whatsappLink = (
   text = "Hello AMBARANI, I would like to enquire about your jewellery."
 ) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+
+export const EMAIL = "ambarani.jewellery@gmail.com";
+export const emailLink = (subject = "") =>
+  `mailto:${EMAIL}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;

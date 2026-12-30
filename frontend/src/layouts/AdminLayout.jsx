@@ -1,4 +1,4 @@
-import { ExternalLink, Gem, Layers, LayoutDashboard, Tags } from "lucide-react";
+import { CalendarDays, ExternalLink, Gem, Layers, LayoutDashboard, Tags } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import logo from "../assets/ambarani-logo.png";
 import Button from "../components/Button";
@@ -10,6 +10,7 @@ const links = [
   { to: "/admin/products", label: "Products", icon: Gem },
   { to: "/admin/categories", label: "Categories", icon: Tags },
   { to: "/admin/collections", label: "Collections", icon: Layers },
+  { to: "/admin/events", label: "Events", icon: CalendarDays },
 ];
 
 export default function AdminLayout() {

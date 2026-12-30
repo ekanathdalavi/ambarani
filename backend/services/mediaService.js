@@ -10,6 +10,7 @@ export const UPLOAD_KINDS = {
   "product-video": { folder: "ambarani/videos", resourceType: "video", formats: "mp4,mov,webm", maxBytes: 100 * MB },
   "category-image": { folder: "ambarani/categories", resourceType: "image", formats: "jpg,jpeg,png,webp", maxBytes: 10 * MB },
   "collection-banner": { folder: "ambarani/collections", resourceType: "image", formats: "jpg,jpeg,png,webp", maxBytes: 10 * MB },
+  "event-banner": { folder: "ambarani/events", resourceType: "image", formats: "jpg,jpeg,png,webp", maxBytes: 10 * MB },
 };
 
 function assertReady() {

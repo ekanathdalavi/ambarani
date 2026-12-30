@@ -12,6 +12,7 @@ import {
 
 const shopLinks = [
   { to: "/shop", label: "All Jewellery" },
+  { to: "/events", label: "Events" },
   { to: "/collections", label: "Collections" },
   { to: "/shop?category=bridal-jewellery", label: "Bridal Jewellery" },
   { to: "/shop?category=traditional-jewellery", label: "Traditional Jewellery" },
