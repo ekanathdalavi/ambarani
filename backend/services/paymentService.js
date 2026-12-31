@@ -10,7 +10,8 @@ import Product from "../models/Product.js";
 import User from "../models/User.js";
 import ApiError from "../utils/ApiError.js";
 import { buildSummary } from "./checkoutService.js";
-import { sendOrderConfirmationEmail } from "./emailService.js";
+import { customerCanCancel } from "../utils/orderRules.js";
+import { sendNewOrderAlertEmail, sendOrderConfirmationEmail } from "./emailService.js";
 import { releaseOrderStock, releaseStock, reserveStock } from "./stockService.js";
 
 export const RESERVATION_MINUTES = 20;
@@ -84,6 +85,14 @@ export function publicOrder(doc) {
     paymentMethod: o.paymentMethod,
     orderStatus: o.orderStatus,
     paymentReference: o.razorpayPaymentId,
+    statusHistory: (o.statusHistory ?? []).map((h) => ({ status: h.status, note: h.note, changedAt: h.changedAt })),
+    shipment: o.shipment && Object.keys(o.shipment).length ? o.shipment : null,
+    refund: o.refund?.status
+      ? { status: o.refund.status, amount: o.refund.amount, processedAt: o.refund.processedAt }
+      : null,
+    cancelledAt: o.cancelledAt,
+    cancellationReason: o.cancellationReason,
+    canCancel: customerCanCancel(o),
     createdAt: o.createdAt,
     paidAt: o.paidAt,
     reservationExpiresAt: o.reservationExpiresAt,
@@ -253,10 +262,14 @@ async function afterConfirmed(order) {
     ).catch(logError("Could not clear the cart:"));
   }
 
-  User.findById(order.user)
-    .select("name email")
-    .then((user) => user && sendOrderConfirmationEmail({ to: user.email, name: user.name, order }))
-    .catch(logError("Order confirmation email failed:"));
+    User.findById(order.user)
+    .select("name email phone")
+    .then((user) => {
+      if (!user) return;
+      sendOrderConfirmationEmail({ to: user.email, name: user.name, order }).catch(logError("Order confirmation email failed:"));
+      sendNewOrderAlertEmail({ order, customer: user }).catch(logError("New order alert failed:"));
+    })
+    .catch(logError("Order emails failed:"));
 }
 
 async function refundUnfulfillable(order, payment) {
@@ -484,11 +497,24 @@ async function handleRefund(refund) {
   if (!refund?.payment_id) return;
   const order = await Order.findOne({ razorpayPaymentId: refund.payment_id });
   if (!order) return;
-  if (refund.amount >= toPaise(order.total)) {
-    await Order.updateOne({ _id: order._id }, { $set: { paymentStatus: "refunded" } });
-    await Payment.updateOne({ order: order._id }, { $set: { status: "refunded", refundId: refund.id } });
-  }
-  await Payment.updateOne({ order: order._id }, { $push: { events: { type: "refund_processed", note: refund.id } } });
+
+  const full = refund.amount >= toPaise(order.total);
+  const set = {
+    "refund.status": "processed",
+    "refund.razorpayRefundId": refund.id,
+    "refund.amount": refund.amount / 100,
+    "refund.processedAt": new Date(),
+  };
+  if (full) set.paymentStatus = "refunded";
+
+  await Order.updateOne({ _id: order._id }, { $set: set });
+  await Payment.updateOne(
+    { order: order._id },
+    {
+      ...(full && { $set: { status: "refunded", refundId: refund.id } }),
+      $push: { events: { type: "refund_processed", note: refund.id } },
+    }
+  );
 }
 
 export async function handleWebhook(rawBody, signature, eventId) {

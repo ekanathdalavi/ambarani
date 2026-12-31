@@ -10,3 +10,7 @@ export const whatsappLink = (
 export const EMAIL = "ambarani.jewellery@gmail.com";
 export const emailLink = (subject = "") =>
   `mailto:${EMAIL}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;
+
+// A WhatsApp chat with a specific Indian mobile number (10 digits)
+export const whatsappLinkFor = (phone, text = "") =>
+  `https://wa.me/91${String(phone).replace(/\D/g, "").slice(-10)}${text ? `?text=${encodeURIComponent(text)}` : ""}`;

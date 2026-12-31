@@ -28,6 +28,10 @@ import Shop from "../pages/customer/Shop";
 import Wishlist from "../pages/customer/Wishlist";
 import AdminRoute from "./AdminRoute";
 import ProtectedRoute from "./ProtectedRoute";
+import AdminOrderDetail from "../pages/admin/AdminOrderDetail";
+import AdminOrders from "../pages/admin/AdminOrders";
+import OrderDetails from "../pages/customer/OrderDetails";
+import Orders from "../pages/customer/Orders";
 
 // Pages we will build in later phases
 const comingSoon = [
@@ -61,6 +65,8 @@ export default function AppRoutes() {
         {/* Protected customer routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/account" element={<Account />} />
+          <Route path="/orders" element={<Orders />} />
+          <Route path="/orders/:id" element={<OrderDetails />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route
             path="/order-confirmation/:id"
@@ -88,6 +94,8 @@ export default function AppRoutes() {
           <Route path="products" element={<AdminProducts />} />
           <Route path="products/new" element={<AdminProductForm />} />
           <Route path="products/:id/edit" element={<AdminProductForm />} />
+          <Route path="orders" element={<AdminOrders />} />
+          <Route path="orders/:id" element={<AdminOrderDetail />} />
           <Route path="categories" element={<AdminCategories />} />
           <Route path="collections" element={<AdminCollections />} />
           <Route path="events" element={<AdminEvents />} />

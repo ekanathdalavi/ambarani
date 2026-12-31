@@ -109,9 +109,7 @@ export default function Account() {
         </div>
         <div className="space-y-6">
           <AddressBook />
-          <p className="rounded-lg bg-cream/50 p-4 text-sm text-charcoal/70">
-            Your order history will appear here once you place your first order.
-          </p>
+          <Button variant="gold" to="/orders" className="min-h-12 w-full">My Orders</Button>
           <Button variant="outline" onClick={handleLogout}>Log Out</Button>
         </div>
       </div>

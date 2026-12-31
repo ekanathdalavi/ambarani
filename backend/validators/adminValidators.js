@@ -1,6 +1,8 @@
 import { body, param, query } from "express-validator";
 import { PRODUCT_STATUSES } from "../models/Product.js";
 import { UPLOAD_KINDS } from "../services/mediaService.js";
+import { ORDER_STATUSES } from "../models/Order.js";
+import { FLOW } from "../utils/orderRules.js";
 
 // Required on create, optional on update
 const maybe = (chain, required) => (required ? chain : chain.optional());
@@ -101,4 +103,38 @@ export const eventBodyRules = (required) => [
     .isLength({ max: 500 })
     .withMessage("The map link is too long"),
   body("isPublished").optional().isBoolean().toBoolean(),
+];
+
+
+
+export const adminOrderListRules = [
+  query("page").optional().isInt({ min: 1 }).toInt(),
+  query("limit").optional().isInt({ min: 1, max: 50 }).toInt(),
+  query("search").optional().isString().trim().isLength({ max: 100 }),
+  query("status").optional().isIn(ORDER_STATUSES).withMessage("Invalid status"),
+  query("attention").optional().isBoolean().toBoolean(),
+];
+
+const trackingFields = [
+  body("courier").optional({ values: "falsy" }).isString().trim().isLength({ max: 60 }).withMessage("The courier name is too long"),
+  body("trackingNumber").optional({ values: "falsy" }).isString().trim().isLength({ max: 60 }).withMessage("The tracking number is too long"),
+  body("trackingUrl")
+    .optional({ values: "falsy" })
+    .trim()
+    .isURL({ protocols: ["https"], require_protocol: true })
+    .withMessage("The tracking link must start with https://")
+    .isLength({ max: 500 })
+    .withMessage("The tracking link is too long"),
+];
+
+export const orderStatusRules = [
+  body("status").isIn(FLOW).withMessage("Choose a valid status"),
+  ...trackingFields,
+  body("note").optional({ values: "falsy" }).isString().trim().isLength({ max: 200 }).withMessage("The note is too long"),
+];
+
+export const shipmentRules = trackingFields;
+
+export const reasonRules = [
+  body("reason").optional({ values: "falsy" }).isString().trim().isLength({ max: 200 }).withMessage("The reason is too long"),
 ];

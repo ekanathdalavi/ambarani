@@ -37,3 +37,14 @@ export const listEvents = async () => data(await api.get("/admin/events"));
 export const createEvent = async (payload) => data(await api.post("/admin/events", payload)).event;
 export const updateEvent = async (id, payload) => data(await api.put(`/admin/events/${id}`, payload)).event;
 export const removeEvent = (id) => api.delete(`/admin/events/${id}`);
+
+
+// ---- Orders ----
+export const getOrderSummary = async () => data(await api.get("/admin/orders/summary")).summary;
+export const listOrders = async (params) => data(await api.get("/admin/orders", { params: clean(params) }));
+export const getOrder = async (id) => data(await api.get(`/admin/orders/${id}`)).order;
+export const updateOrderStatus = async (id, payload) => data(await api.patch(`/admin/orders/${id}/status`, payload)).order;
+export const updateOrderShipment = async (id, payload) => data(await api.put(`/admin/orders/${id}/shipment`, payload)).order;
+export const cancelOrderAdmin = async (id, reason) => (await api.post(`/admin/orders/${id}/cancel`, { reason })).data;
+export const refundOrderAdmin = async (id, reason) => (await api.post(`/admin/orders/${id}/refund`, { reason })).data;
+export const resolveOrder = async (id) => data(await api.post(`/admin/orders/${id}/resolve`)).order;

@@ -65,14 +65,34 @@ const orderSchema = new mongoose.Schema(
         _id: false,
       },
     ],
+
+    shipment: {
+      courier: { type: String, trim: true, maxlength: 60 },
+      trackingNumber: { type: String, trim: true, maxlength: 60 },
+      trackingUrl: { type: String, trim: true, maxlength: 500 },
+      shippedAt: Date,
+      deliveredAt: Date,
+    },
+
     cancelledAt: Date,
+    cancelledBy: { type: String, enum: ["customer", "admin", "system"] },
     cancellationReason: String,
+
+    refund: {
+      status: { type: String, enum: ["creating", "initiated", "processed", "failed"] },
+      razorpayRefundId: String,
+      amount: Number,
+      reason: String,
+      requestedAt: Date,
+      requestedBy: { type: String, enum: ["customer", "admin", "system"] },
+      processedAt: Date,
+    },
 
     // True while this order's stock is taken out of the shop (from checkout until cancellation)
     stockDeducted: { type: Boolean, default: false },
     reservationExpiresAt: Date,
 
-    // Raised when something needs a human, for example a refund that could not be sent automatically
+    // Raised when something needs a human, for example a refund that could not be sent
     needsReview: { type: Boolean, default: false },
     reviewNote: String,
   },
@@ -91,5 +111,6 @@ orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ orderStatus: 1, createdAt: -1 });
 orderSchema.index({ paymentStatus: 1, orderStatus: 1, reservationExpiresAt: 1 });
 orderSchema.index({ razorpayOrderId: 1 }, { unique: true, sparse: true });
+orderSchema.index({ paidAt: -1 });
 
 export default mongoose.model("Order", orderSchema);

@@ -15,8 +15,13 @@ import {
   settingsRules,
   signUploadRules,
   eventBodyRules,
+  adminOrderListRules,
+  orderStatusRules,
+  reasonRules, 
+  shipmentRules,
 } from "../validators/adminValidators.js";
 import * as events from "../controllers/adminEventController.js";
+import * as orders from "../controllers/adminOrderController.js";
 
 const router = Router();
 
@@ -64,5 +69,15 @@ router.get("/events", events.listEvents);
 router.post("/events", eventBodyRules(true), validate, events.createEvent);
 router.put("/events/:id", idRule, eventBodyRules(false), validate, events.updateEvent);
 router.delete("/events/:id", idRule, validate, events.deleteEvent);
+
+// Orders
+router.get("/orders/summary", orders.getSummary);
+router.get("/orders", adminOrderListRules, validate, orders.listOrders);
+router.get("/orders/:id", idRule, validate, orders.getOrder);
+router.patch("/orders/:id/status", idRule, orderStatusRules, validate, orders.updateStatus);
+router.put("/orders/:id/shipment", idRule, shipmentRules, validate, orders.updateShipment);
+router.post("/orders/:id/cancel", idRule, reasonRules, validate, orders.cancelOrder);
+router.post("/orders/:id/refund", idRule, reasonRules, validate, orders.refundOrder);
+router.post("/orders/:id/resolve", idRule, validate, orders.resolveReview);
 
 export default router;

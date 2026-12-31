@@ -186,8 +186,8 @@ export default function OrderConfirmation() {
         </section>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button to="/shop">Continue Shopping</Button>
-          <Button variant="outline" to="/account">My Account</Button>
+                    <Button to={`/orders/${order.id}`}>View Order</Button>
+          <Button variant="outline" to="/shop">Continue Shopping</Button>
         </div>
       </div>
     </Container>
