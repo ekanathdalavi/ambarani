@@ -138,3 +138,24 @@ export const shipmentRules = trackingFields;
 export const reasonRules = [
   body("reason").optional({ values: "falsy" }).isString().trim().isLength({ max: 200 }).withMessage("The reason is too long"),
 ];
+
+
+const dateQuery = (name) =>
+  query(name).optional().matches(/^\d{4}-\d{2}-\d{2}$/).withMessage("Use a date like 2027-01-31");
+
+export const analyticsRules = [
+  dateQuery("from"),
+  dateQuery("to"),
+  query("group").optional().isIn(["day", "week", "month"]).withMessage("Invalid grouping"),
+];
+
+export const exportRules = [...analyticsRules, query("type").isIn(["orders", "products"]).withMessage("Choose what to export")];
+
+export const customerListRules = [
+  query("page").optional().isInt({ min: 1 }).toInt(),
+  query("limit").optional().isInt({ min: 1, max: 50 }).toInt(),
+  query("search").optional().isString().trim().isLength({ max: 100 }),
+  query("status").optional().isIn(["active", "disabled"]).withMessage("Invalid status"),
+];
+
+export const customerStatusRules = [body("isActive").isBoolean().withMessage("isActive must be true or false").toBoolean()];

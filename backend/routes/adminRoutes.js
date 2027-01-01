@@ -19,9 +19,15 @@ import {
   orderStatusRules,
   reasonRules, 
   shipmentRules,
+  analyticsRules,
+  customerListRules,
+  customerStatusRules,
+  exportRules,
 } from "../validators/adminValidators.js";
 import * as events from "../controllers/adminEventController.js";
 import * as orders from "../controllers/adminOrderController.js";
+import * as analytics from "../controllers/adminAnalyticsController.js";
+import * as customers from "../controllers/adminCustomerController.js";
 
 const router = Router();
 
@@ -79,5 +85,15 @@ router.put("/orders/:id/shipment", idRule, shipmentRules, validate, orders.updat
 router.post("/orders/:id/cancel", idRule, reasonRules, validate, orders.cancelOrder);
 router.post("/orders/:id/refund", idRule, reasonRules, validate, orders.refundOrder);
 router.post("/orders/:id/resolve", idRule, validate, orders.resolveReview);
+
+// Analytics and reports
+router.get("/analytics/overview", analytics.getOverview);
+router.get("/analytics/sales", analyticsRules, validate, analytics.getSales);
+router.get("/analytics/export", exportRules, validate, analytics.exportCsv);
+
+// Customers
+router.get("/customers", customerListRules, validate, customers.listCustomers);
+router.get("/customers/:id", idRule, validate, customers.getCustomer);
+router.patch("/customers/:id", idRule, customerStatusRules, validate, customers.setActive);
 
 export default router;

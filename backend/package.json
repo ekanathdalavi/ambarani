@@ -12,7 +12,10 @@
     "create-admin": "node scripts/createAdmin.js",
     "seed:collections": "node scripts/seedCollections.js",
     "seed:images": "node scripts/uploadSeedImages.js",
-    "seed:menu": "node scripts/seedMenuCategories.js"
+    "seed:menu": "node scripts/seedMenuCategories.js",
+    "reset:sales-counts": "node scripts/resetSalesCounts.js",
+    "demo:seed": "node scripts/seedDemoOrders.js",
+    "demo:remove": "node scripts/seedDemoOrders.js --remove"
   },
   "keywords": [],
   "author": "",
