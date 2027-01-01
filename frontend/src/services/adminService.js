@@ -48,3 +48,12 @@ export const updateOrderShipment = async (id, payload) => data(await api.put(`/a
 export const cancelOrderAdmin = async (id, reason) => (await api.post(`/admin/orders/${id}/cancel`, { reason })).data;
 export const refundOrderAdmin = async (id, reason) => (await api.post(`/admin/orders/${id}/refund`, { reason })).data;
 export const resolveOrder = async (id) => data(await api.post(`/admin/orders/${id}/resolve`)).order;
+
+// ---- Analytics ----
+export const getOverview = async () => data(await api.get("/admin/analytics/overview"));
+export const getSalesReport = async (params) => data(await api.get("/admin/analytics/sales", { params: clean(params) }));
+
+// ---- Customers ----
+export const listCustomers = async (params) => data(await api.get("/admin/customers", { params: clean(params) }));
+export const getCustomer = async (id) => data(await api.get(`/admin/customers/${id}`));
+export const setCustomerActive = async (id, isActive) => data(await api.patch(`/admin/customers/${id}`, { isActive })).customer;

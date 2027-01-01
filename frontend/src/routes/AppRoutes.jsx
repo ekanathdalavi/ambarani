@@ -32,6 +32,9 @@ import AdminOrderDetail from "../pages/admin/AdminOrderDetail";
 import AdminOrders from "../pages/admin/AdminOrders";
 import OrderDetails from "../pages/customer/OrderDetails";
 import Orders from "../pages/customer/Orders";
+import AdminCustomerDetail from "../pages/admin/AdminCustomerDetail";
+import AdminCustomers from "../pages/admin/AdminCustomers";
+import AdminReports from "../pages/admin/AdminReports";
 
 // Pages we will build in later phases
 const comingSoon = [
@@ -99,6 +102,9 @@ export default function AppRoutes() {
           <Route path="categories" element={<AdminCategories />} />
           <Route path="collections" element={<AdminCollections />} />
           <Route path="events" element={<AdminEvents />} />
+          <Route path="customers" element={<AdminCustomers />} />
+          <Route path="customers/:id" element={<AdminCustomerDetail />} />
+          <Route path="reports" element={<AdminReports />} />
         </Route>
       </Route>
     </Routes>
