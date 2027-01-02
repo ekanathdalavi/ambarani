@@ -11,7 +11,11 @@ import { errorHandler, notFound } from "./middleware/errorHandler.js";
 const app = express();
 
 // Behind a hosting proxy, trust its forwarded address (needed for rate limits in production)
-if (env.NODE_ENV === "production") app.set("trust proxy", 1);
+if (env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+} else {
+  app.set("trust proxy", "loopback");
+}
 
 app.use(helmet()); // secure HTTP headers
 app.use(cors({ origin: env.CLIENT_URLS, credentials: true })); // only our frontend may call us
