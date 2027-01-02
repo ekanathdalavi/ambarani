@@ -3,6 +3,8 @@ import { PRODUCT_STATUSES } from "../models/Product.js";
 import { UPLOAD_KINDS } from "../services/mediaService.js";
 import { ORDER_STATUSES } from "../models/Order.js";
 import { FLOW } from "../utils/orderRules.js";
+import { PAGE_SLUGS } from "../models/Page.js";
+import { INDIAN_STATES } from "../utils/indianStates.js";
 
 // Required on create, optional on update
 const maybe = (chain, required) => (required ? chain : chain.optional());
@@ -74,12 +76,6 @@ export const couponBodyRules = (required) => [
   body("isActive").optional().isBoolean().toBoolean(),
 ];
 
-export const settingsRules = [
-  body("shippingCharge").optional().isFloat({ min: 0, max: 5000 }).withMessage("Delivery charge must be 0 to 5000").toFloat(),
-  body("freeShippingThreshold").optional({ values: "null" }).isFloat({ min: 0 }).withMessage("Free-delivery amount must be 0 or more").toFloat(),
-  body("codEnabled").optional().isBoolean().toBoolean(),
-  body("codFee").optional().isFloat({ min: 0, max: 500 }).withMessage("COD fee must be 0 to 500").toFloat(),
-];
 
 
 
@@ -159,3 +155,59 @@ export const customerListRules = [
 ];
 
 export const customerStatusRules = [body("isActive").isBoolean().withMessage("isActive must be true or false").toBoolean()];
+
+
+
+
+const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+const optionalText = (path, max, label) =>
+  body(path).optional({ values: "falsy" }).isString().trim().isLength({ max }).withMessage(`${label} is too long`);
+
+export const settingsRules = [
+  body("shippingCharge").optional().isFloat({ min: 0, max: 5000 }).withMessage("Delivery charge must be 0 to 5000").toFloat(),
+  body("freeShippingThreshold").optional({ values: "null" }).isFloat({ min: 0 }).withMessage("Free-delivery amount must be 0 or more").toFloat(),
+  body("codEnabled")
+    .optional()
+    .isBoolean()
+    .toBoolean()
+    .custom((value) => value !== true)
+    .withMessage("Cash on delivery is not available yet"),
+  body("codFee").optional().isFloat({ min: 0, max: 500 }).withMessage("COD fee must be 0 to 500").toFloat(),
+
+  // Business details. An empty value clears the field.
+  optionalText("business.legalName", 120, "The business name"),
+  optionalText("business.addressLine1", 150, "Address line 1"),
+  optionalText("business.addressLine2", 150, "Address line 2"),
+  optionalText("business.city", 60, "The city"),
+  body("business.state").optional({ values: "falsy" }).isIn(INDIAN_STATES).withMessage("Choose a state from the list"),
+  body("business.pincode").optional({ values: "falsy" }).trim().matches(/^[1-9]\d{5}$/).withMessage("Enter a valid 6-digit pincode"),
+  body("business.gstin").optional({ values: "falsy" }).trim().toUpperCase().matches(GSTIN).withMessage("Enter a valid 15-character GSTIN"),
+  optionalText("business.grievanceName", 80, "The name"),
+  body("business.grievanceEmail").optional({ values: "falsy" }).trim().isEmail().withMessage("Enter a valid email address"),
+  body("business.grievancePhone").optional({ values: "falsy" }).trim().matches(/^[0-9+\-\s]{8,20}$/).withMessage("Enter a valid phone number"),
+];
+
+export const pageSlugRule = [param("slug").isIn(PAGE_SLUGS).withMessage("Unknown page")];
+
+export const pageBodyRules = [
+  ...pageSlugRule,
+  body("title").trim().isLength({ min: 2, max: 120 }).withMessage("The title must be 2 to 120 characters"),
+  body("body").isString().withMessage("Write the page text").isLength({ max: 20000 }).withMessage("The page is too long (20,000 characters at most)"),
+  body("isPublished").isBoolean().withMessage("Choose publish or draft").toBoolean(),
+];
+
+export const adminEmailRules = [
+  body("email").trim().toLowerCase().isEmail().withMessage("Enter a valid email address").isLength({ max: 254 }).withMessage("The email is too long"),
+  body("currentPassword").isString().notEmpty().withMessage("Enter your current password"),
+];
+
+export const adminPasswordRules = [
+  body("currentPassword").isString().notEmpty().withMessage("Enter your current password"),
+  body("newPassword")
+    .isString()
+    .isLength({ min: 12, max: 72 }).withMessage("Use 12 to 72 characters")
+    .matches(/[a-z]/).withMessage("Include a lowercase letter")
+    .matches(/[A-Z]/).withMessage("Include an uppercase letter")
+    .matches(/\d/).withMessage("Include a number")
+    .matches(/[^A-Za-z0-9]/).withMessage("Include a symbol"),
+];

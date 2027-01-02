@@ -12,6 +12,7 @@ import {
   emailLink,
   whatsappLink,
 } from "../../utils/constants";
+import StoreAddress from "../../components/StoreAddress";
 
 const card = "flex flex-col rounded-lg border border-gold/40 bg-white p-6";
 
@@ -83,6 +84,10 @@ export default function Contact() {
           </a>
           <p className="mt-2 text-xs text-charcoal/60">See our latest designs.</p>
         </section>
+      </div>
+
+      <div className="mx-auto mt-5 max-w-5xl">
+        <StoreAddress variant="card" />
       </div>
     </Container>
   );

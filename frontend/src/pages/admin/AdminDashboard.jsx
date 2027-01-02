@@ -9,6 +9,7 @@ import { bucketLabel, bucketTitle } from "../../utils/dateRange";
 import { formatCompactINR, formatPrice } from "../../utils/format";
 import { optimizedImage } from "../../utils/media";
 import { formatDateTime } from "../../utils/orders";
+import LaunchChecklist from "../../components/admin/LaunchChecklist";
 
 function Stat({ label, value, hint, to, tone = "border-gold/40" }) {
   return (
@@ -67,6 +68,7 @@ export default function AdminDashboard() {
       </div>
 
       {error && <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+            <LaunchChecklist />
       {!data && !error && <Loader />}
 
       {data && orders && (

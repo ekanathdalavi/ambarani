@@ -13,3 +13,6 @@ export const getCategories = async () => (await api.get("/categories")).data.dat
 export const getCollections = async () => (await api.get("/collections")).data.data.collections;
 export const subscribeNewsletter = async (email) => (await api.post("/newsletter", { email })).data.message;
 export const getEvents = async () => (await api.get("/events")).data.data;
+
+export const getPage = async (slug) => (await api.get(`/pages/${slug}`)).data.data.page;
+export const getStoreInfo = async () => (await api.get("/store/info")).data.data;

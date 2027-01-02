@@ -1,5 +1,6 @@
 import { matchedData } from "express-validator";
 import * as coupons from "../services/adminStoreService.js";
+import { launchChecklist } from "../services/launchService.js";
 import * as settings from "../services/settingsService.js";
 
 const NULLABLE = ["maxDiscount", "expiresAt", "usageLimit"];
@@ -11,14 +12,30 @@ function couponData(req) {
   return data;
 }
 
+const shape = (s) => ({
+  shippingCharge: s.shippingCharge ?? 0,
+  freeShippingThreshold: s.freeShippingThreshold ?? null,
+  codEnabled: Boolean(s.codEnabled),
+  codFee: s.codFee ?? 0,
+  business: settings.pickBusiness(s),
+});
+
 export const getSettings = async (req, res) => {
-  res.json({ success: true, data: { settings: await settings.getSettings() } });
+  res.json({ success: true, data: { settings: shape(await settings.getSettings()) } });
 };
 
 export const updateSettings = async (req, res) => {
   const data = matchedData(req, { locations: ["body"] });
+  delete data.business; // handled separately, key by key, so unknown fields are never stored
   if (req.body.freeShippingThreshold === null) data.freeShippingThreshold = null;
-  res.json({ success: true, message: "Settings saved", data: { settings: await settings.updateSettings(data) } });
+
+  const business = req.body.business && typeof req.body.business === "object" ? req.body.business : undefined;
+  const updated = await settings.updateSettings(data, business);
+  res.json({ success: true, message: "Settings saved", data: { settings: shape(updated) } });
+};
+
+export const getLaunchChecklist = async (req, res) => {
+  res.json({ success: true, data: { items: await launchChecklist() } });
 };
 
 export const listCoupons = async (req, res) => {

@@ -1,5 +1,19 @@
 import { useEffect, useState } from "react";
-import { BarChart3, CalendarDays, ExternalLink, Gem, Layers, LayoutDashboard, Receipt, Tags, Users } from "lucide-react";
+import {
+  BarChart3,
+  CalendarDays,
+  ExternalLink,
+  FileText,
+  Gem,
+  Layers,
+  LayoutDashboard,
+  Receipt,
+  Settings as SettingsIcon,
+  Tags,
+  Ticket,
+  UserCog,
+  Users,
+} from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import logo from "../assets/ambarani-logo.png";
 import Button from "../components/Button";
@@ -10,12 +24,16 @@ import { getOrderSummary } from "../services/adminService";
 const links = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/admin/orders", label: "Orders", icon: Receipt, badge: true },
-  { to: "/admin/customers", label: "Customers", icon: Users },
-  { to: "/admin/reports", label: "Reports", icon: BarChart3 },
   { to: "/admin/products", label: "Products", icon: Gem },
   { to: "/admin/categories", label: "Categories", icon: Tags },
   { to: "/admin/collections", label: "Collections", icon: Layers },
   { to: "/admin/events", label: "Events", icon: CalendarDays },
+  { to: "/admin/customers", label: "Customers", icon: Users },
+  { to: "/admin/coupons", label: "Coupons", icon: Ticket },
+  { to: "/admin/reports", label: "Reports", icon: BarChart3 },
+  { to: "/admin/pages", label: "Pages", icon: FileText },
+  { to: "/admin/settings", label: "Settings", icon: SettingsIcon },
+  { to: "/admin/profile", label: "My profile", icon: UserCog },
 ];
 
 export default function AdminLayout() {

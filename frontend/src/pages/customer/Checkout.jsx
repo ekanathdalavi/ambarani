@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { MapPin, ShieldCheck, Tag, X } from "lucide-react";
@@ -74,7 +75,7 @@ export default function Checkout() {
   const [coupon, setCoupon] = useState("");
   const [method, setMethod] = useState("online");
   const [couponInput, setCouponInput] = useState("");
-  const [couponMsg, setCouponMsg] = useState(null); // { type, text }
+  const [couponMsg, setCouponMsg] = useState(null);
   const [couponBusy, setCouponBusy] = useState(false);
   const [paying, setPaying] = useState(false);
   const requestRef = useRef(0);
@@ -82,7 +83,7 @@ export default function Checkout() {
   const { addresses, error: addressError, reload: reloadAddresses, save: saveAddress } = useAddresses();
   const [selectedId, setSelectedId] = useState(null);
   const [picking, setPicking] = useState(false);
-  const [form, setForm] = useState(null); // null, "new", or an address
+  const [form, setForm] = useState(null);
 
   const selected =
     addresses?.find((a) => a._id === selectedId) ?? addresses?.find((a) => a.isDefault) ?? addresses?.[0] ?? null;
@@ -150,7 +151,6 @@ export default function Checkout() {
     if (next === method) return;
     const result = await run(coupon, next);
     if (!result.ok && !result.stale) {
-      // the coupon may have stopped being valid; try again without it
       const retry = await run("", next);
       if (retry.ok) setCouponMsg({ type: "error", text: `Coupon removed: ${result.message}` });
       else toast.error(result.message);
@@ -179,7 +179,7 @@ export default function Checkout() {
     if (paying || !canPay || loading) return;
     setPaying(true);
     try {
-      const Razorpay = await loadRazorpay(); // load the window BEFORE reserving any stock
+      const Razorpay = await loadRazorpay();
       const { order, checkout } = await createOrder({
         addressId: selected._id,
         buyNow: buyNow || undefined,
@@ -227,7 +227,7 @@ export default function Checkout() {
     } catch (err) {
       setPaying(false);
       toast.error(err.userMessage || err.message);
-      if (err.response?.status === 409) run(coupon, method); // stock changed: show what is left
+      if (err.response?.status === 409) run(coupon, method);
     }
   };
 
@@ -377,6 +377,13 @@ export default function Checkout() {
             </div>
             <p className="mt-3 flex items-center gap-2 text-xs text-charcoal/60">
               <ShieldCheck size={16} className="text-green-700" /> Payments are processed securely by Razorpay. We never see or store your card details.
+            </p>
+
+            {/* Added Terms and Policy links */}
+            <p className="mt-2 text-xs text-charcoal/60">
+              By paying you agree to our{" "}
+              <Link to="/terms" className="underline">Terms and Conditions</Link> and{" "}
+              <Link to="/return-policy" className="underline">Return and Refund Policy</Link>.
             </p>
           </Card>
         </div>

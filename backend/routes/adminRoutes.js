@@ -23,11 +23,18 @@ import {
   customerListRules,
   customerStatusRules,
   exportRules,
+  adminEmailRules,
+  adminPasswordRules,
+  pageBodyRules,
+  pageSlugRule,
 } from "../validators/adminValidators.js";
 import * as events from "../controllers/adminEventController.js";
 import * as orders from "../controllers/adminOrderController.js";
 import * as analytics from "../controllers/adminAnalyticsController.js";
 import * as customers from "../controllers/adminCustomerController.js";
+import * as pages from "../controllers/adminPageController.js";
+import * as profile from "../controllers/adminProfileController.js";
+import { adminLoginLimiter } from "../middleware/rateLimiters.js";
 
 const router = Router();
 
@@ -69,6 +76,18 @@ router.get("/coupons", store.listCoupons);
 router.post("/coupons", couponBodyRules(true), validate, store.createCoupon);
 router.put("/coupons/:id", idRule, couponBodyRules(false), validate, store.updateCoupon);
 router.delete("/coupons/:id", idRule, validate, store.deleteCoupon);
+
+// Launch checklist
+router.get("/launch-checklist", store.getLaunchChecklist);
+
+// Content pages (About, FAQ, policies)
+router.get("/pages", pages.listPages);
+router.get("/pages/:slug", pageSlugRule, validate, pages.getPage);
+router.put("/pages/:slug", pageBodyRules, validate, pages.savePage);
+
+// The admin's own account. The login limiter slows down anyone guessing the password.
+router.post("/profile/email", adminLoginLimiter, adminEmailRules, validate, profile.changeEmail);
+router.post("/profile/password", adminLoginLimiter, adminPasswordRules, validate, profile.changePassword);
 
 // Events (exhibitions and shows)
 router.get("/events", events.listEvents);

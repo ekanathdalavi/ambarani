@@ -57,3 +57,23 @@ export const getSalesReport = async (params) => data(await api.get("/admin/analy
 export const listCustomers = async (params) => data(await api.get("/admin/customers", { params: clean(params) }));
 export const getCustomer = async (id) => data(await api.get(`/admin/customers/${id}`));
 export const setCustomerActive = async (id, isActive) => data(await api.patch(`/admin/customers/${id}`, { isActive })).customer;
+
+// ---- Coupons ----
+export const listCoupons = async () => data(await api.get("/admin/coupons")).coupons;
+export const createCoupon = async (payload) => data(await api.post("/admin/coupons", payload)).coupon;
+export const updateCoupon = async (id, payload) => data(await api.put(`/admin/coupons/${id}`, payload)).coupon;
+export const removeCoupon = (id) => api.delete(`/admin/coupons/${id}`);
+
+// ---- Settings and launch checklist ----
+export const getSettings = async () => data(await api.get("/admin/settings")).settings;
+export const saveSettings = async (payload) => data(await api.put("/admin/settings", payload)).settings;
+export const getLaunchChecklist = async () => data(await api.get("/admin/launch-checklist")).items;
+
+// ---- Content pages ----
+export const listPages = async () => data(await api.get("/admin/pages")).pages;
+export const getPage = async (slug) => data(await api.get(`/admin/pages/${slug}`)).page;
+export const savePage = async (slug, payload) => data(await api.put(`/admin/pages/${slug}`, payload)).page;
+
+// ---- Admin profile ----
+export const changeAdminEmail = async (payload) => data(await api.post("/admin/profile/email", payload)).user;
+export const changeAdminPassword = async (payload) => (await api.post("/admin/profile/password", payload)).data.message;

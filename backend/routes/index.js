@@ -13,6 +13,8 @@ import paymentRoutes from "./paymentRoutes.js";
 import productRoutes from "./productRoutes.js";
 import userRoutes from "./userRoutes.js";
 import wishlistRoutes from "./wishlistRoutes.js";
+import pageRoutes from "./pageRoutes.js";
+import storeRoutes from "./storeRoutes.js";
 
 const router = Router();
 
@@ -38,5 +40,7 @@ router.use("/users", userRoutes);
 router.use("/checkout", checkoutRoutes);
 router.use("/orders", orderRoutes);
 router.use("/payments", paymentRoutes);
+router.use("/pages", pageRoutes);
+router.use("/store", storeRoutes);
 
 export default router;

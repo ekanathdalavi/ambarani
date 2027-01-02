@@ -9,6 +9,7 @@ import {
   WHATSAPP_DISPLAY,
   whatsappLink,
 } from "../utils/constants";
+import StoreAddress from "./StoreAddress";
 
 const shopLinks = [
   { to: "/shop", label: "All Jewellery" },
@@ -73,6 +74,11 @@ export default function Footer() {
               </a>
             </li>
           </ul>
+
+          {/* Store Address */}
+          <div className="mt-4">
+            <StoreAddress variant="footer" />
+          </div>
         </div>
       </Container>
 
